@@ -12,7 +12,7 @@ const HomeTabNavigator = () => {
         component={Home}
         options={{ headerShown: false }}
       />
-      <Stack.Screen name="ProductDetails" component={ProductDetails} />
+      {/* <Stack.Screen name="ProductDetails" component={ProductDetails} /> */}
     </Stack.Navigator>
   );
 };

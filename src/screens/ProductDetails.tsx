@@ -1,90 +1,220 @@
 import { View, Text, ScrollView, Image } from 'react-native';
-import React from 'react';
-import { Star } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { Minus, Plus, Star } from 'lucide-react-native';
 import { Colors } from '../theme/Color';
+import SelectColorSize from '../components/products/SelectColorSize';
+import {
+  useSafeAreaInsets,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+import Button from '../components/comman/Button';
+import { fetchSingleProductDetails } from '../api/productApi';
+import { Product } from '../types/productsTypes';
+import Loader from '../components/comman/Loader';
 
-const ProductDetails = () => {
+const ProductDetails = (props: any) => {
+  const [productInfo, setProductInfo] = useState<Product | null>(null);
+  console.log(props);
+  useEffect(() => {
+    fetchSingleProductDetails(props.route.params.id).then(data => {
+      setProductInfo(data);
+    });
+  }, [props]);
+  const insets = useSafeAreaInsets();
+  const [quantity, setQuantity] = useState(1);
+
   return (
-    <ScrollView>
-      <View>
+    <>
+      {!productInfo ? (
         <View
           style={{
             width: '100%',
-            height: 300,
-            backgroundColor: '#dadadaae',
-            padding: 20,
+            height: '90%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          <Image
-            source={require('../assets/images/boy.png')}
-            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-          />
+          <Loader size={50} />
         </View>
-        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
-          <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <View
-              style={{
-                maxWidth: '74%',
-              }}
-            >
-              <Text
+      ) : (
+        <>
+          <ScrollView>
+            <View>
+              <View
                 style={{
-                  fontSize: 16,
-                  fontWeight: 800,
+                  width: '100%',
+                  height: 270,
+                  backgroundColor: '#dadadaae',
+                  padding: 20,
                 }}
               >
-                Hej klwnn kwnw dkwml wmlwml wmlm lwmk mwkndw nkwndk nwkn d
-                {/* {truncateText('Here Title of Product w wlm lwmlm lwm m',30)} */}
-              </Text>
-              <View>
+                <Image
+                  source={{ uri: productInfo?.images[0] }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                  }}
+                />
+              </View>
+              <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
                 <View
                   style={{
                     display: 'flex',
                     flexDirection: 'row',
+                    justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: 3,
                   }}
                 >
-                  <Star size={13} stroke={'none'} fill={Colors.ratingStar} />
-                  <Text style={{ fontSize: 13 }}>4.8</Text>
+                  <View
+                    style={{
+                      maxWidth: '74%',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontWeight: 800,
+                      }}
+                    >
+                      {productInfo?.title}
+                    </Text>
+                    <View>
+                      <View
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 3,
+                        }}
+                      >
+                        <Star
+                          size={13}
+                          stroke={'none'}
+                          fill={Colors.ratingStar}
+                        />
+                        <Text style={{ fontSize: 13 }}>4.8</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View>
+                    <Text style={{ fontSize: 12 }}>Price</Text>
+                    <Text
+                      style={{
+                        fontWeight: 800,
+                        fontSize: 16,
+                        color: Colors.primary,
+                      }}
+                    >
+                      $ ${productInfo?.price}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={{ marginTop: 10 }}>
+                  <Text style={{ fontWeight: 800, marginBottom: 5 }}>
+                    Select Color
+                  </Text>
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    {['red', 'green', 'blue', 'black', 'white'].map(
+                      (color, index) => (
+                        <SelectColorSize colorOrText={color} key={index} />
+                      ),
+                    )}
+                  </View>
+                </View>
+
+                <View style={{ marginTop: 10 }}>
+                  <Text style={{ fontWeight: 800, marginBottom: 5 }}>
+                    Select Size
+                  </Text>
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    {['S', 'M', 'L', 'XL', 'XXL'].map((text, index) => (
+                      <SelectColorSize
+                        colorOrText={text}
+                        isText={true}
+                        key={index}
+                      />
+                    ))}
+                  </View>
+                </View>
+
+                <View style={{ marginTop: 10 }}>
+                  <Text style={{ fontWeight: 800, marginBottom: 5 }}>
+                    Quantity
+                  </Text>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                    }}
+                  >
+                    <Minus
+                      size={20}
+                      onPress={() =>
+                        quantity > 1 ? setQuantity(quantity - 1) : null
+                      }
+                    />
+                    <SelectColorSize
+                      colorOrText={`${quantity}`}
+                      isText={true}
+                      containerStyleProps={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                      }}
+                      textStyle={{ fontSize: 15 }}
+                    />
+                    <Plus
+                      size={20}
+                      onPress={() =>
+                        quantity < 100 ? setQuantity(quantity + 1) : null
+                      }
+                    />
+                  </View>
+                </View>
+
+                <View style={{ marginTop: 10 }}>
+                  <Text style={{ fontWeight: 800, marginBottom: 5 }}>
+                    Description
+                  </Text>
+                  <Text>{productInfo?.description}</Text>
                 </View>
               </View>
             </View>
-            <View>
-              <Text style={{ fontSize: 12 }}>Price</Text>
-              <Text
-                style={{ fontWeight: 800, fontSize: 16, color: Colors.primary }}
-              >
-                $ 149.99
-              </Text>
-            </View>
-          </View>
-
-          {/* Select Color */}
-          <View style={{ marginTop: 10 }}>
-            <Text style={{ fontWeight: 800, marginBottom: 5 }}>
-              Select Color
-            </Text>
-            <View
-              style={{
-                width: 35,
-                height: 37,
-                backgroundColor: '#dadada8a',
-                borderRadius: 5,
-                // borderWidth: 1,
+          </ScrollView>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+              paddingVertical: 10,
+              paddingBottom: insets.bottom + 6,
+            }}
+          >
+            <Button
+              customCss={{
+                width: '40%',
+                borderWidth: 1,
+                height: 45,
+                borderColor: Colors.primary,
               }}
-            ></View>
+              customTextCss={{ color: Colors.primary }}
+            />
+            <Button
+              customCss={{
+                width: '40%',
+                backgroundColor: Colors.primary,
+                height: 45,
+              }}
+              customTextCss={{ color: '#fff', fontWeight: 800 }}
+              label="Buy Now"
+            />
           </View>
-        </View>
-      </View>
-    </ScrollView>
+        </>
+      )}
+    </>
   );
 };
 

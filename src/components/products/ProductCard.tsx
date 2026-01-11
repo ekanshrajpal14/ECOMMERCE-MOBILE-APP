@@ -1,6 +1,6 @@
 import { View, Text, Image, Pressable } from 'react-native';
 import React from 'react';
-import { Heart, Plus, Star } from 'lucide-react-native';
+import { Plus, Star } from 'lucide-react-native';
 import { truncateText } from '../../utils/globalHelpers';
 import { Colors } from '../../theme/Color';
 import { useNavigation } from '@react-navigation/native';
@@ -19,7 +19,7 @@ const ProductCard = ({ images, title, price, id }: ProductCardProps) => {
       style={{
         width: '45%',
       }}
-      onPress={() => naviation.navigate('ProductDetails', { params: id })}
+      onPress={() => naviation.navigate('ProductDetails', { id })}
     >
       <View
         style={{

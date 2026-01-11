@@ -4,6 +4,7 @@ import Cart from '../screens/Cart';
 import Favourite from '../screens/Favourite';
 import Profile from '../screens/Profile';
 import HomeTabNavigator from './HomeTabNavigator';
+import Home from '../screens/Home';
 
 const Tab = createBottomTabNavigator();
 const MainAppNavigator = () => {
@@ -11,7 +12,7 @@ const MainAppNavigator = () => {
     <Tab.Navigator>
       <Tab.Screen
         name="Home"
-        component={HomeTabNavigator}
+        component={Home}
         options={{ headerShown: false }}
       />
       <Tab.Screen name="Cart" component={Cart} />
