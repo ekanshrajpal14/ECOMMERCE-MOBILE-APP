@@ -1,9 +1,15 @@
 import { View, Text, FlatList, Dimensions } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ProductCard from './ProductCard';
 import Button from '../comman/Button';
 import { Category, Product } from '../../types/productsTypes';
 import Loader from '../comman/Loader';
+import {
+  setFavouriteProduct,
+} from '../../redux/slices/productSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../redux/slices/store';
+import { showToastMessage, ToastTypes } from '../../utils/globalHelpers';
 
 interface CategoriesProps {
   products: Product[];
@@ -11,12 +17,25 @@ interface CategoriesProps {
 }
 
 const Categories = ({ categories, products }: CategoriesProps) => {
+  const dispatch = useDispatch();
   const [activeCategory, setActiveCategory] = useState<number>(0);
+  const { saveFavourites, cart } = useSelector(
+    (state: RootState) => state.product,
+  );
+  console.log(cart);
+  
 
   return (
     <>
       <View style={{ paddingHorizontal: 15 }}>
-        <Text style={{ fontSize: 20, fontWeight:700, paddingTop: 20, paddingBottom: 10 }}>
+        <Text
+          style={{
+            fontSize: 20,
+            fontWeight: 700,
+            paddingTop: 20,
+            paddingBottom: 10,
+          }}
+        >
           Category
         </Text>
       </View>
@@ -79,6 +98,15 @@ const Categories = ({ categories, products }: CategoriesProps) => {
                 price={item.price}
                 title={item.title}
                 images={item.images}
+                markFavourite={() => {
+                  dispatch(setFavouriteProduct(item));
+                  showToastMessage(ToastTypes.info,"Favourites Section Updated","",50,1000)
+                }}
+                alreadyFav={
+                  saveFavourites.findIndex(elem => elem.id === item.id) !== -1
+                    ? true
+                    : false
+                }
               />
             ))
           ) : (

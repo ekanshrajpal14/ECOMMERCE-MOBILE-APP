@@ -1,8 +1,9 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   fetchCategoriesOfProductAPI,
   fetchProductsAPI,
 } from '../../api/productApi';
+import { Cart, Product } from '../../types/productsTypes';
 
 export interface ProductState {
   productCategory: any;
@@ -14,6 +15,9 @@ export interface ProductState {
   isProductsFetched: boolean;
   isLoadingProducts: boolean;
   errorProducts: any;
+
+  saveFavourites: Product[];
+  cart: Cart[];
 }
 
 const initialState: ProductState = {
@@ -26,6 +30,9 @@ const initialState: ProductState = {
   isLoadingProducts: false,
   isProductsFetched: false,
   errorProducts: false,
+
+  saveFavourites: [],
+  cart: [],
 };
 
 export const fetchProductCategories = createAsyncThunk(
@@ -51,6 +58,7 @@ export const fetchProducts = createAsyncThunk(
     }
   },
 );
+
 const productSlice = createSlice({
   name: 'product',
   initialState,
@@ -64,6 +72,36 @@ const productSlice = createSlice({
       state.isProductsFetched = false;
       state.errorCategory = null;
       state.isLoadingCategory = false;
+    },
+    setFavouriteProduct: (state, action: PayloadAction<Product>) => {
+      const index = state.saveFavourites.findIndex(
+        item => item.id === action.payload.id,
+      );
+
+      if (index !== -1) {
+        state.saveFavourites.splice(index, 1);
+      } else {
+        state.saveFavourites.push(action.payload);
+      }
+    },
+
+    setAddToCart: (state, action: PayloadAction<Cart>) => {
+      const item = state.cart.find(e => e.id === action.payload.id);
+      if (item && item.qty) {
+        item.qty += action.payload.qty ? action.payload.qty : 1;
+      } else {
+        state.cart.push({ ...action.payload });
+      }
+    },
+    subtractQuantity: (state, action: PayloadAction<Cart>) => {
+      const item = state.cart.find(e => e.id === action.payload.id);
+      if (!item || !item.qty) return;
+      if (item.qty <= 1) {
+        const index = state.cart.findIndex(e => e.id === action.payload.id);
+        state.cart.splice(index, 1);
+      } else {
+        item.qty -= 1;
+      }
     },
   },
   extraReducers: builder => {
@@ -98,5 +136,11 @@ const productSlice = createSlice({
   },
 });
 
-export const { setCategoryState,setProductState } = productSlice.actions;
+export const {
+  setCategoryState,
+  setProductState,
+  setFavouriteProduct,
+  setAddToCart,
+  subtractQuantity,
+} = productSlice.actions;
 export default productSlice.reducer;

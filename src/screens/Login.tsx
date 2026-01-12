@@ -4,7 +4,12 @@ import CustomInput from '../components/comman/CustomInput';
 import { Lock, Mail } from 'lucide-react-native';
 import Button from '../components/comman/Button';
 import { useDispatch, useSelector } from 'react-redux';
-import { login, setCredentials } from '../redux/slices/authSlice';
+import {
+  fetchLoggedInUser,
+  login,
+  resetLoginUser,
+  setCredentials,
+} from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/slices/store';
 import { LoginForm, RegisterFormDataErrors } from '../types/formTypes';
 import { validateLoginForm } from '../validations/formValidation';
@@ -37,6 +42,10 @@ const Login = (props: any) => {
     await setItemAsyncStorage('accessToken', tokens.access_token);
     showToastMessage(ToastTypes.success, 'Logged In');
     dispatch(setCredentials(tokens.access_token));
+    dispatch(resetLoginUser());
+    setTimeout(()=>{
+      dispatch(fetchLoggedInUser());
+    },500)
   };
   useEffect(() => {
     if (errors.email || errors.password) {
@@ -52,6 +61,7 @@ const Login = (props: any) => {
           ? errorLogin.message
           : errorLogin.message[0],
       );
+      dispatch(resetLoginUser());
     }
   }, [errorLogin]);
 

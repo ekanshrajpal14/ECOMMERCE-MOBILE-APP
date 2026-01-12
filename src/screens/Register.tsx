@@ -50,7 +50,9 @@ const Register = (props: any) => {
           ? user.errorRegister.message
           : user.errorRegister.message[0],
       );
+      dispatch(resetRegisterUser());
     }
+
   }, [user.errorRegister]);
 
   useEffect(() => {

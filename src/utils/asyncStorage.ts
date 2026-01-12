@@ -8,3 +8,6 @@ export const getItemAsyncStorage = async (key: string) => {
   return await AsyncStorage.getItem(key);
 };
 
+export const removeItemAsyncStorage = async (key: string) => {
+  await AsyncStorage.removeItem(key);
+};

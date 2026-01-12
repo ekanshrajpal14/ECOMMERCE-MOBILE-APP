@@ -1,26 +1,41 @@
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 import React from 'react';
 import { Bell, Search } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+import { truncateText } from '../../utils/globalHelpers';
 
-const Navbar = () => {
+interface NavbarProps {
+  image: string;
+  name: string;
+}
+
+const Navbar = ({ name, image }: NavbarProps) => {
+  const navigation = useNavigation<any>();
+
   return (
     <View style={[styles.navbar]}>
-      <View style={styles.navLeft}>
-        <Image
-          source={{
-            uri: 'https://cdn.pixabay.com/photo/2023/06/16/15/10/man-8068201_1280.jpg',
-          }}
-          style={styles.logo}
-        />
-        <View>
-          <Text style={styles.welcome}>Welcome</Text>
-          <Text style={styles.nameHere}>name here</Text>
+      <Pressable onPress={() => navigation.navigate('Profile')}>
+        <View style={styles.navLeft}>
+          <Image
+            source={{
+              uri: image,
+            }}
+            style={styles.logo}
+          />
+          <View>
+            <Text style={styles.welcome}>Welcome</Text>
+            <Text style={styles.nameHere}>{truncateText(name, 10)} </Text>
+          </View>
         </View>
-      </View>
+      </Pressable>
       <View style={styles.navRight}>
         <View style={styles.iconCont}>
           <Search size={25} color={'grey'} />
-          <Bell size={25} color={'grey'} />
+          <Bell
+            size={25}
+            color={'grey'}
+            onPress={() => navigation.navigate('Notifications')}
+          />
         </View>
       </View>
     </View>
@@ -65,6 +80,7 @@ const styles = StyleSheet.create({
   nameHere: {
     fontSize: 20,
     fontWeight: '600',
+    textTransform: 'capitalize',
   },
   iconCont: {
     display: 'flex',

@@ -1,19 +1,39 @@
-import { View, Text, Image, Pressable } from 'react-native';
+import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import React from 'react';
-import { Plus, Star } from 'lucide-react-native';
-import { truncateText } from '../../utils/globalHelpers';
+import { Heart, Plus, Star } from 'lucide-react-native';
+import {
+  showToastMessage,
+  ToastTypes,
+  truncateText,
+} from '../../utils/globalHelpers';
 import { Colors } from '../../theme/Color';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch } from 'react-redux';
+import { setAddToCart } from '../../redux/slices/productSlice';
 
 interface ProductCardProps {
   id: number;
   images: string[];
   title: string;
   price: number;
+  markFavourite: () => void;
+  alreadyFav: boolean;
 }
 
-const ProductCard = ({ images, title, price, id }: ProductCardProps) => {
+const ProductCard = ({
+  images,
+  title,
+  price,
+  id,
+  markFavourite,
+  alreadyFav,
+}: ProductCardProps) => {
   const naviation = useNavigation<any>();
+  const dispatch = useDispatch();
+  const addToCart = (data: any) => {
+    console.log(data);
+    dispatch(setAddToCart(data));
+  };
   return (
     <Pressable
       style={{
@@ -39,12 +59,19 @@ const ProductCard = ({ images, title, price, id }: ProductCardProps) => {
             position: 'relative',
           }}
         >
-          {/* <Heart
-            style={{ position: 'absolute', right: 3, top: 3 }}
-            stroke={'none'}
-            fill={'red'}
-            size={18}
-          /> */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.absoluteBtn,
+              pressed && styles.pressed,
+            ]}
+            onPress={markFavourite}
+          >
+            <Heart
+              stroke={alreadyFav ? 'none' : 'black'}
+              fill={alreadyFav ? 'red' : 'none'}
+              size={20}
+            />
+          </Pressable>
           <Image
             source={{ uri: images[0] }}
             style={{ width: '100%', height: '100%' }}
@@ -88,20 +115,40 @@ const ProductCard = ({ images, title, price, id }: ProductCardProps) => {
             }}
           >
             <Text style={{ fontWeight: 800 }}>$ {price}</Text>
-            <View
-              style={{
-                backgroundColor: Colors.primary,
-                borderRadius: '50%',
-                padding: 3,
+            <Pressable
+              style={({ pressed }) => [
+                styles.cartAdd,
+                pressed && styles.pressed,
+              ]}
+              onPress={() => {
+                addToCart({ id, qty: 1, title, image: images[0], price });
+                showToastMessage(ToastTypes.success, 'Added to card');
               }}
             >
               <Plus size={18} color={'white'} />
-            </View>
+            </Pressable>
           </View>
         </View>
       </View>
     </Pressable>
   );
 };
+const styles = StyleSheet.create({
+  absoluteBtn: {
+    position: 'absolute',
+    right: 3,
+    top: 3,
+    zIndex: 999,
+  },
+  pressed: {
+    opacity: 0.7,
+    transform: [{ scale: 1.2 }],
+  },
+  cartAdd: {
+    backgroundColor: Colors.primary,
+    borderRadius: '50%',
+    padding: 4,
+  },
+});
 
 export default ProductCard;

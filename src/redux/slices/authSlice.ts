@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { loginApi, registerUser } from '../../api/authApi';
+import { authUser, loginApi, registerUser } from '../../api/authApi';
 
 export interface AuthState {
   user: any;
@@ -16,6 +16,8 @@ export interface AuthState {
   accessToken: string | null;
   isLoggedIn: boolean;
   isOnboardSeen: boolean;
+
+  userFetchError: any;
 }
 
 const initialState: AuthState = {
@@ -32,6 +34,8 @@ const initialState: AuthState = {
   accessToken: null,
   isLoggedIn: false,
   isOnboardSeen: false,
+
+  userFetchError: null,
 };
 export const login = createAsyncThunk(
   'auth/login',
@@ -67,6 +71,18 @@ export const registerNewUser = createAsyncThunk(
   },
 );
 
+export const fetchLoggedInUser = createAsyncThunk(
+  'auth/user',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await authUser();
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || 'Error');
+    }
+  },
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -81,6 +97,8 @@ const authSlice = createSlice({
     logout(state) {
       state.user = null;
       state.isSuccessRegister = false;
+      state.accessToken = null;
+      state.isLoggedIn = false;
     },
     resetRegisterUser(state) {
       state.isSuccessRegister = false;
@@ -123,6 +141,17 @@ const authSlice = createSlice({
       .addCase(registerNewUser.rejected, (state, action: any) => {
         state.isLoadingRegister = false;
         state.errorRegister = action.payload;
+      });
+
+    builder
+      .addCase(fetchLoggedInUser.pending, state => {
+        console.log('Dk');
+      })
+      .addCase(fetchLoggedInUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+      })
+      .addCase(fetchLoggedInUser.rejected, (state, action: any) => {
+        state.userFetchError = action.payload;
       });
   },
 });

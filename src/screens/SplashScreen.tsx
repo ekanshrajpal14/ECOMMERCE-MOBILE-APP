@@ -1,43 +1,82 @@
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import React, { useEffect } from 'react';
+import { View, StyleSheet, Dimensions, Animated, Easing } from 'react-native';
+import React, { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { getItemAsyncStorage } from '../utils/asyncStorage';
-import { setCredentials, setIsOnboardSeen } from '../redux/slices/authSlice';
+import {
+  fetchLoggedInUser,
+  setCredentials,
+  setIsOnboardSeen,
+} from '../redux/slices/authSlice';
+import { Colors } from '../theme/Color';
+import { AppDispatch } from '../redux/slices/store';
 
 const SplashScreen = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const opacity = useRef(new Animated.Value(0)).current;
+  const scale = useRef(new Animated.Value(0.3)).current;
+
   const getData = async () => {
-    const s = await getItemAsyncStorage('isOnboardSeen');
+    const isOnboardSeen = await getItemAsyncStorage('isOnboardSeen');
     const accessToken = await getItemAsyncStorage('accessToken');
-    if (s) {
-      dispatch(setIsOnboardSeen(s === 'YES' ? true : false));
+
+    if (isOnboardSeen) {
+      dispatch(setIsOnboardSeen(isOnboardSeen === 'YES'));
     }
+
     if (accessToken) {
       dispatch(setCredentials(accessToken));
+      dispatch(fetchLoggedInUser());
     }
   };
+
   useEffect(() => {
     getData();
-  });
+
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 900,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: 900,
+        easing: Easing.out(Easing.bounce),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   return (
-    <View style={styles.render}>
-      <Text style={styles.text}>ECOM APP</Text>
+    <View style={styles.container}>
+      <Animated.Text
+        style={[
+          styles.text,
+          {
+            opacity,
+            transform: [{ scale }],
+          },
+        ]}
+      >
+        ECOM APP
+      </Animated.Text>
     </View>
   );
 };
-
 const styles = StyleSheet.create({
-  render: {
+  container: {
     width: Dimensions.get('screen').width,
-    height: Dimensions.get('screen').height - 50,
-    display: 'flex',
+    height: Dimensions.get('screen').height,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#dadada',
+    backgroundColor: Colors.primary,
   },
   text: {
-    fontSize: 30,
+    fontSize: 42,
+    fontWeight: '800',
+    letterSpacing: 2,
+    color: '#fff',
   },
 });
 

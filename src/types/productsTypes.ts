@@ -19,3 +19,10 @@ export type Product = {
   updatedAt: string; // ISO date string
 };
 
+export type Cart = {
+  id: number;
+  title?: string;
+  price?: number;
+  image?: string;
+  qty?: number;
+};

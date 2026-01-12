@@ -11,18 +11,37 @@ import Button from '../components/comman/Button';
 import { fetchSingleProductDetails } from '../api/productApi';
 import { Product } from '../types/productsTypes';
 import Loader from '../components/comman/Loader';
+import { useDispatch } from 'react-redux';
+import { setAddToCart, subtractQuantity } from '../redux/slices/productSlice';
+import { showToastMessage, ToastTypes } from '../utils/globalHelpers';
 
 const ProductDetails = (props: any) => {
   const [productInfo, setProductInfo] = useState<Product | null>(null);
-  console.log(props);
+  const insets = useSafeAreaInsets();
+  const [quantity, setQuantity] = useState(1);
   useEffect(() => {
     fetchSingleProductDetails(props.route.params.id).then(data => {
       setProductInfo(data);
     });
   }, [props]);
-  const insets = useSafeAreaInsets();
-  const [quantity, setQuantity] = useState(1);
-
+  const dispatch = useDispatch();
+  const addQty = () => {
+    if (!productInfo) return;
+    dispatch(
+      setAddToCart({
+        id: productInfo.id,
+        qty: quantity,
+        price: productInfo?.price,
+        image: productInfo.images[0],
+        title: productInfo.title,
+      }),
+    );
+    showToastMessage(ToastTypes.success, 'Added to cart', '', 50, 1000);
+  };
+  const subtractQyt = (productId: number) => {
+    if (!productInfo) return;
+    dispatch(subtractQuantity({ id: productInfo.id }));
+  };
   return (
     <>
       {!productInfo ? (
@@ -153,9 +172,16 @@ const ProductDetails = (props: any) => {
                   >
                     <Minus
                       size={20}
-                      onPress={() =>
-                        quantity > 1 ? setQuantity(quantity - 1) : null
-                      }
+                      onPress={() => {
+                        quantity > 1 ? setQuantity(quantity - 1) : null;
+                        showToastMessage(
+                          ToastTypes.info,
+                          'Quantity Updated',
+                          '',
+                          50,
+                          1000,
+                        );
+                      }}
                     />
                     <SelectColorSize
                       colorOrText={`${quantity}`}
@@ -168,9 +194,16 @@ const ProductDetails = (props: any) => {
                     />
                     <Plus
                       size={20}
-                      onPress={() =>
-                        quantity < 100 ? setQuantity(quantity + 1) : null
-                      }
+                      onPress={() => {
+                        quantity < 100 ? setQuantity(quantity + 1) : null;
+                        showToastMessage(
+                          ToastTypes.info,
+                          'Quantity Updated',
+                          '',
+                          50,
+                          700,
+                        );
+                      }}
                     />
                   </View>
                 </View>
@@ -200,7 +233,9 @@ const ProductDetails = (props: any) => {
                 height: 45,
                 borderColor: Colors.primary,
               }}
+              label="Add to Cart"
               customTextCss={{ color: Colors.primary }}
+              handleButtonClick={addQty}
             />
             <Button
               customCss={{
@@ -210,6 +245,7 @@ const ProductDetails = (props: any) => {
               }}
               customTextCss={{ color: '#fff', fontWeight: 800 }}
               label="Buy Now"
+              handleButtonClick={() => props.navigation.navigate('Shipping')}
             />
           </View>
         </>

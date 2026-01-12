@@ -29,7 +29,14 @@ const Button = ({
   size = 30,
 }: ButtonProps) => {
   return (
-    <Pressable style={[styles.btn, customCss]} onPress={handleButtonClick}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.btn,
+        customCss,
+        pressed && styles.pressed,
+      ]}
+      onPress={handleButtonClick}
+    >
       {isLoader ? (
         <Loader size={size} color={loaderColor} />
       ) : (
@@ -46,6 +53,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 30,
     height: 50,
+  },
+  pressed: {
+    opacity: 0.7,
+    transform: [{ scale: 0.97 }],
   },
 });
 

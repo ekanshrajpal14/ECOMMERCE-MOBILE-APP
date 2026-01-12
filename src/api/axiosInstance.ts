@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getItemAsyncStorage } from '../utils/asyncStorage';
 
 const axiosInstance = axios.create({
   baseURL: '',
@@ -10,7 +11,8 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   async config => {
-    // later add logic
+    const accessToken = await getItemAsyncStorage("accessToken");
+    config.headers.Authorization = `Bearer ${accessToken}`;
     return config;
   },
   error => Promise.reject(error),

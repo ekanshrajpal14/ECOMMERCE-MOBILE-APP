@@ -7,3 +7,7 @@ export const loginApi = async (body: any) => {
 export const registerUser = async (body: any) => {
   return axiosInstance.post('https://api.escuelajs.co/api/v1/users', body);
 };
+
+export const authUser = async () => {
+  return axiosInstance.get('https://api.escuelajs.co/api/v1/auth/profile');
+};

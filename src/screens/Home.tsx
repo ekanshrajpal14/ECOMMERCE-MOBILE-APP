@@ -13,12 +13,8 @@ import { useFocusEffect } from '@react-navigation/native';
 
 const Home = (props: any) => {
   let dispatch = useDispatch<AppDispatch>();
-  const data: any = useSelector<RootState>(state => state.product);
-  // useEffect(() => {
-  //   dispatch(fetchProductCategories());
-  //   dispatch(fetchProducts());
-  //   // return () => (dispatch = null);
-  // }, [dispatch]);
+  const { product, auth } = useSelector((state: RootState) => state);
+
   useFocusEffect(
     useCallback(() => {
       dispatch(fetchProductCategories());
@@ -27,11 +23,14 @@ const Home = (props: any) => {
   );
   return (
     <ScrollView>
-      <Navbar />
+      <Navbar name={auth?.user?.name || ''} image={auth?.user?.avatar || ''} />
 
       <HomeSlider />
 
-      <Categories categories={data.productCategory} products={data.products} />
+      <Categories
+        categories={product.productCategory}
+        products={product.products}
+      />
     </ScrollView>
   );
 };
